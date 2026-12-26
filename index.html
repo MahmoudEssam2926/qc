@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قسم ضبط الجودة QC GIS | إدارة المساحة العسكرية</title>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a1d24;--deep:#06131a;--face:#0f2a32;--line:#2b4d52;--sand:#dcb977;--paper:#f0e9d8;--mute:#9bb3b0;--laser:#ff7147;--ok:#6ee7b0;
+--disp:'Reem Kufi','Segoe UI',Tahoma,sans-serif;--body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--deep);color:var(--paper);overflow-x:hidden;line-height:1.7}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--laser);outline-offset:3px}
+#terrain{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.wrap{max-width:1280px;margin:auto;padding:0 20px}
+h1,h2,h3{font-family:var(--disp);line-height:1.35;font-weight:700}
+h2{font-size:clamp(1.6rem,3.5vw,2.4rem);color:var(--sand);text-align:center}
+.sub{text-align:center;color:var(--mute);margin:4px auto 34px;max-width:60ch}
+section.wrap{padding-block:70px}
+
+/* hero */
+.hero{min-height:92vh;display:flex;flex-direction:column;padding-top:22px;padding-bottom:30px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{width:68px;height:68px;border-radius:50%;border:2px solid var(--sand);background:#fff;overflow:hidden;display:grid;place-items:center;color:var(--night);font:700 1.1rem var(--disp);flex:none}
+.logo img{width:100%;height:100%;object-fit:contain}
+.clock{text-align:left;font-size:.85rem;color:var(--mute)}
+.clock b{display:block;font-size:1.6rem;color:var(--paper);direction:ltr;font-variant-numeric:tabular-nums}
+.title{margin:auto 0;text-align:center;perspective:900px}
+.title h1{font-size:clamp(2.6rem,8vw,6.2rem);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .2s ease-out;
+text-shadow:1px 1px 0 #a98b52,2px 2px 0 #95794a,3px 3px 0 #806842,4px 4px 0 #6b5739,5px 5px 0 #564630,6px 6px 0 #423628,0 24px 40px #000a}
+.title p{font-size:clamp(1rem,2.2vw,1.35rem);margin-top:20px;text-shadow:0 2px 10px var(--deep)}
+.title p+p{color:var(--mute);font-size:1rem;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);background:#06131acc}
+.stats div{padding:14px;text-align:center;border-inline-start:1px solid var(--line)}
+.stats div:first-child{border:0}
+.stats b{display:block;font:700 2.2rem var(--disp);color:var(--sand);direction:ltr}
+.stats span{font-size:.85rem;color:var(--mute)}
+
+/* workflow */
+.route{position:relative;display:grid;grid-template-columns:repeat(7,1fr);perspective:800px}
+.route::before,.route::after{content:'';position:absolute;top:31px;right:7.14%;height:4px;border-radius:4px}
+.route::before{left:7.14%;background:var(--line)}
+.route::after{width:calc(var(--p,0)*85.72%);background:var(--laser);box-shadow:0 0 14px var(--laser);transition:width .6s ease}
+.st{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative;z-index:1;font-size:.85rem;color:var(--mute);padding:0 4px}
+.st i{width:52px;height:52px;margin-top:7px;display:grid;place-items:center;font:700 1.2rem var(--disp);font-style:normal;background:var(--face);border:2px solid var(--line);border-radius:12px;transform:rotateX(45deg) rotateZ(45deg);box-shadow:6px 6px 0 #02090c;transition:.35s}
+.st i span{transform:rotateZ(-45deg)}
+.st.done i{border-color:var(--laser);color:var(--paper)}
+.st.on{color:var(--paper)}
+.st.on i{background:var(--laser);border-color:var(--paper);color:var(--deep);transform:rotateX(30deg) rotateZ(45deg) translateZ(20px) scale(1.15)}
+.detail{max-width:760px;margin:30px auto 0;background:#0f2a32ee;border:1px solid var(--line);border-radius:6px;padding:22px 26px;min-height:110px;text-align:center;font-size:1.1rem}
+.ends{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-size:.95rem}
+.ends span{padding:8px 16px;border:1px dashed;border-radius:6px;background:var(--deep)}
+.ends .y{color:var(--ok)}.ends .n{color:var(--laser)}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:36px}
+.btn{background:var(--face);border:1px solid var(--line);border-radius:6px;padding:9px 18px}
+.btn[aria-pressed=true]{background:var(--sand);color:var(--deep);border-color:var(--sand);font-weight:700}
+#q{background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-width:min(300px,100%)}
+
+/* flip cards */
+.group{margin-bottom:54px}
+.group h3{font-size:1.4rem;margin-bottom:18px;text-align:center}
+.cards{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+.card{width:280px;height:400px;perspective:1100px}
+.tilt,.inner{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.tilt{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s ease-out}
+.inner{transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px;border:1px solid var(--line);background:linear-gradient(170deg,#143640,#08171e);display:flex;flex-direction:column;align-items:center;padding:18px;text-align:center}
+.leader .face{border:2px solid var(--sand);background:linear-gradient(170deg,#33321f,#0a181c)}
+.front{transform-style:preserve-3d}
+.back{transform:rotateY(180deg);text-align:right;align-items:stretch}
+.meta{display:flex;justify-content:space-between;width:100%;font-size:.8rem;color:var(--mute)}
+.av{width:150px;height:150px;margin:12px 0;transform:translateZ(45px);flex:none}
+.front h4{font:700 1.25rem/1.5 var(--disp);transform:translateZ(30px)}
+.role{color:var(--sand);font-size:.9rem;transform:translateZ(20px)}
+.spec{color:var(--mute);font-size:.85rem}
+.acts{margin-top:auto;display:flex;gap:8px;width:100%;transform:translateZ(25px)}
+.acts .btn{flex:1;padding:6px;font-size:.85rem}
+.back ol{overflow:auto;flex:1;padding-inline-start:20px;font-size:.85rem;margin:8px 0 12px;overscroll-behavior:contain}
+.back li{margin-bottom:8px}
+
+/* ring */
+.stage{height:600px;perspective:1600px;position:relative;touch-action:pan-y;cursor:grab;user-select:none;overflow:hidden}
+.ring{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.node{position:absolute;width:190px;height:230px;margin:-115px 0 0 -95px;border-radius:8px;border:1px solid var(--line);background:#0f2a32f2;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;backface-visibility:hidden;font-size:.85rem}
+.node svg{width:100px;height:100px;flex:none}
+.node b{font:700 1rem/1.5 var(--disp);margin-top:8px}
+.node small{color:var(--mute)}
+.heads{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+.heads .node{position:static;margin:0;border:2px solid var(--sand);backface-visibility:visible}
+.trunk{width:2px;height:40px;margin:auto;background:var(--sand)}
+.hint{text-align:center;color:var(--mute);font-size:.85rem}
+.empty{text-align:center;padding:50px;background:var(--face);border-radius:8px}
+
+/* modal */
+dialog{margin:auto;width:min(640px,94vw);max-height:90vh;background:var(--night);color:var(--paper);border:2px solid var(--sand);border-radius:10px;padding:24px}
+dialog::backdrop{background:#02090ccc}
+dialog[open]{animation:open .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes open{from{opacity:0;transform:perspective(900px) rotateX(-35deg) scale(.85)}}
+dialog header{display:flex;gap:16px;align-items:center}
+dialog header svg{width:90px;height:90px;flex:none}
+dialog ol{padding-inline-start:22px;margin:16px 0}
+dialog li{margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tags span{border:1px solid var(--line);border-radius:4px;padding:2px 10px;font-size:.85rem;direction:ltr}
+footer{border-top:1px solid var(--line);background:#06131ae6;text-align:center;padding:24px;color:var(--mute);font-size:.85rem}
+
+@media(max-width:800px){
+ .stats{grid-template-columns:1fr 1fr}
+ .stats div:nth-child(3){border:0}
+ .route{grid-template-columns:repeat(4,1fr);row-gap:22px}
+ .route::before,.route::after{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="terrain" aria-hidden="true"></canvas>
+
+<div class="wrap hero">
+  <div class="top">
+    <div class="logo"><img src="rsc.jpg" alt="لوجو المركز التكنولوجي للتسجيل المساحي العقاري" onerror="this.parentNode.textContent='QC'"></div>
+    <div class="clock">توقيت القاهرة <b id="time"></b><span id="date"></span></div>
+  </div>
+  <div class="title" id="title">
+    <h1>ضبط الجودة<br>QC GIS</h1>
+    <p>إدارة المساحة العسكرية — المركز التكنولوجي للتسجيل المساحي العقاري</p>
+    <p>قسم ضبط الجودة لنظم المعلومات الجغرافية</p>
+  </div>
+  <div class="stats">
+    <div><b data-n="total">0</b><span>إجمالي الفريق</span></div>
+    <div><b data-n="leader">0</b><span>قادة الفريق</span></div>
+    <div><b data-n="specialist">0</b><span>اخصائين ضبط الجوده</span></div>
+    <div><b>99.8%</b><span>معدل دقة البيانات</span></div>
+  </div>
+</div>
+
+<section class="wrap">
+  <h2>رحلة الطلب</h2>
+  <p class="sub">من فتح الطلب حتى القرار. اضغط على أي محطة لقراءة تفاصيلها.</p>
+  <div class="route" id="route"></div>
+  <div class="detail" id="detail"></div>
+  <div class="ends"><span class="y">مقبول: قسم استخراج الشهادات</span><span class="n">مرفوض: قسم المراجعة</span></div>
+</section>
+
+<section class="wrap">
+  <h2>فريق العمل</h2>
+  <p class="sub">اقلب الكارت لعرض المهام، أو بدّل إلى الهيكل التنظيمي ثلاثي الأبعاد.</p>
+  <div class="controls">
+    <button class="btn f" data-f="all" aria-pressed="true">الكل</button>
+    <button class="btn f" data-f="leader" aria-pressed="false">قادة الفريق</button>
+    <button class="btn f" data-f="specialist" aria-pressed="false">اخصائين ضبط الجوده</button>
+    <input id="q" type="search" placeholder="ابحث بالاسم أو المهام أو سنة التخرج" aria-label="بحث">
+    <button class="btn" id="view">عرض الهيكل التنظيمي</button>
+  </div>
+  <div id="team"></div>
+</section>
+
+<footer>© 2026 قسم ضبط الجودة لنظم المعلومات الجغرافية (QC GIS) — المركز التكنولوجي للتسجيل المساحي العقاري<br>إدارة المساحة العسكرية</footer>
+<dialog id="dlg"></dialog>
+
+<script>
+const LEADER_TASKS = [
+      'استلام الطلبات من قسم المراجعه',
+      'توزيع المهام على التيم',
+      'متابعة تمام حضور وانصراف الموظف',
+      'المراجعة البصرية والاكتمال (Visual Inspection & Completeness)',
+      'التوثيق وإعداد التقارير (Reporting & Feedback)',
+      'تسليم العمل اليومي والطلبات المقبوله الي قسم استخراج الشهادات'
+    ];
+
+    const SPECIALIST_TASKS = [
+      'يتم فتح الطلب على منظومة مراقبة الجودة.',
+      'تحميل المرفقات للمراجعة.',
+      'التأكد من البيانات الوصفية من محضر الارشاد والعقد والصور المرفقة بالطلب.',
+      'التاكد من الابعاد والمساحات يتم مراجعة ملف الكاد وصورة الكاد ومطابقة الحدود بالواقع من خلال الصور الجوية.',
+      'فتح الطلب على برنامج QGIS للتأكد من اللوكيشن والحدود المكانية ومراجعة التوحيد ومراجعة topology، centroid.',
+      'فتح الطلب على منظومة الربط بخرائط الاساس لمراجعة seragid والتوحيد والتاكد من عدد الطلبات الذي تاخذ نفس seragid على تطبيق الربط بخرائط الأساس.',
+      'في حالة قبول الطلب يتم ارساله الي قسم استخراج الشهادات وفي حالة رفضه يتم أرساله الي قسم المراجعة.'
+    ];
+
+    const teamData = [
+      // Team Leaders (2)
+      {
+        id: 'QC-TL-01',
+        name: 'ريهام ياسر سعيد',
+        roleType: 'leader',
+        title: 'تيم ليدر QC',
+        gradYear: '2022',
+        specialty: 'آداب جغرافيا (GIS)',
+        tasks: LEADER_TASKS,
+        skills: ['Visual Inspection', 'Reporting & Feedback', 'QGIS', 'Topology', 'Team Management']
+      },
+      {
+        id: 'QC-TL-02',
+        name: 'رجاء جمال عبد الرحمن',
+        roleType: 'leader',
+        title: 'تيم ليدر QC',
+        gradYear: '2022',
+        specialty: 'آداب جغرافيا (GIS)',
+        tasks: LEADER_TASKS,
+        skills: ['Visual Inspection', 'Reporting & Feedback', 'QGIS', 'Topology', 'Team Management']
+      },
+      // QC Specialists (10)
+      {
+        id: 'QC-SP-01',
+        name: 'محمود عصام محمود محمد',
+        roleType: 'specialist',
+        title: 'اخصائين ضبط الجوده',
+        gradYear: '2020',
+        specialty: 'آداب جغرافيا (GIS)',
+        tasks: SPECIALIST_TASKS,
+        skills: ['QGIS', 'Topology', 'Centroid', 'CAD Review', 'seragid']
+      },
+      {
+        id: 'QC-SP-02',
+        name: 'اسلام عبد العظيم على سويلم',
+        roleType: 'specialist',
+        title: 'اخصائين ضبط الجوده',
+        gradYear: '2022',
+        specialty: 'آداب جغرافيا (GIS)',
+        tasks: SPECIALIST_TASKS,
+        skills: ['QGIS', 'Topology', 'Centroid', 'CAD Review', 'seragid']
+      },
+      {
+        id: 'QC-SP-03',
+        name: 'محمد علي محمد حسن الضوي',
+        roleType: 'specialist',
+        title: 'اخصائين ضبط الجوده',
+        gradYear: '2020',
+        specialty: 'تجارة شعبة محاسبة',
+        tasks: SPECIALIST_TASKS,
+        skills: ['QGIS', 'Topology', 'Centroid', 'CAD Review', 'seragid']
+      },
+      {
+        id: 'QC-SP-04',
+        name: 'مصطفى سعيد عبد المرضى',
+        roleType: 'specialist',
+        title: 'اخصائين ضبط الجوده',
+        gradYear: '',
+        specialty: 'قيد الاستكمال',
+        tasks: SPECIALIST_TASKS,
+        skills: ['QGIS', 'Topology', 'Centroid', 'CAD Review', 'seragid']
+      },
+      {
+        id: 'QC-SP-05',
+        name: 'محمد نبيل عبد النبي محمود',
+        roleType: 'specialist',
+        title: 'اخصائين ضبط الجوده',
+        gradYear: '2020',
+        specialty: 'آداب جغرافيا (GIS)',
+        tasks: SPECIALIST_TASKS,
+        skills: ['QGIS', 'Topology', 'Centroid', 'CAD Review', 'seragid']
+      },
+      {
+        id: 'QC-SP-06',
+        name: 'حسين عطية محمد حسين',
+        roleType: 'specialist',
+        title: 'اخصائين ضبط الجوده',
+        gradYear: '2022',
+        specialty: 'آداب جغرافيا (GIS)',
+        tasks: SPECIALIST_TASKS,
+        skills: ['QGIS', 'Topology', 'Centroid', 'CAD Review', 'seragid']
+      },
+      {
+        id: 'QC-SP-07',
+        name: 'نوران عمرو سليمان غنيم',
+        roleType: 'specialist',
+        title: 'اخصائين ضبط الجوده',
+        gradYear: '2023',
+        specialty: 'آداب جغرافيا (GIS)',
+        tasks: SPECIALIST_TASKS,
+        skills: ['QGIS', 'Topology', 'Centroid', 'CAD Review', 'seragid']
+      },
+      {
+        id: 'QC-SP-08',
+        name: 'اسراء جمال عبد العظيم',
+        roleType: 'specialist',
+        title: 'اخصائين ضبط الجوده',
+        gradYear: '2023',
+        specialty: 'آداب جغرافيا (GIS)',
+        tasks: SPECIALIST_TASKS,
+        skills: ['QGIS', 'Topology', 'Centroid', 'CAD Review', 'seragid']
+      },
+      {
+        id: 'QC-SP-09',
+        name: 'سميرة طارق جبر عبد العزيز',
+        roleType: 'specialist',
+        title: 'اخصائين ضبط الجوده',
+        gradYear: '2024',
+        specialty: 'آداب جغرافيا (GIS)',
+        tasks: SPECIALIST_TASKS,
+        skills: ['QGIS', 'Topology', 'Centroid', 'CAD Review', 'seragid']
+      },
+      {
+        id: 'QC-SP-10',
+        name: 'ندى خلف عبدالباري محمد',
+        roleType: 'specialist',
+        title: 'اخصائين ضبط الجوده',
+        gradYear: '2022',
+        specialty: 'آداب جغرافيا (GIS)',
+        tasks: SPECIALIST_TASKS,
+        skills: ['QGIS', 'Topology', 'Centroid', 'CAD Review', 'seragid']
+      }
+    ];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let filter='all', query='', org=false, stopRing=()=>{};
+
+/* avatar: contour rings, unique per member */
+function avatar(m){
+  let seed=[...m.id].reduce((a,c)=>a*31+c.charCodeAt(0),7)%997;
+  const color=m.roleType==='leader'?'#dcb977':'#6ee7b0';
+  let rings='';
+  for(let k=1;k<=5;k++){
+    let d='';
+    for(let i=0;i<=48;i++){
+      const a=i/48*Math.PI*2, r=k*13+Math.sin(a*3+seed)*k*1.3+Math.cos(a*2+seed*2+k*.3)*k;
+      d+=(i?'L':'M')+(80+Math.cos(a)*r).toFixed(1)+' '+(80+Math.sin(a)*r).toFixed(1);
+    }
+    rings+=`<path d="${d}Z" fill="${color}" fill-opacity=".05" stroke="${color}" stroke-opacity="${1-k*.13}" stroke-width="1.4"/>`;
+  }
+  const ini=m.name.split(/\s+/).slice(0,2).map(w=>w[0]).join(' ');
+  return `<svg class="av" viewBox="0 0 160 160" aria-hidden="true">${rings}<circle cx="80" cy="80" r="27" fill="#08171e" stroke="${color}"/><text x="80" y="89" text-anchor="middle" fill="${color}" font-size="24" font-weight="700" font-family="Reem Kufi,Tahoma">${ini}</text></svg>`;
+}
+const grad=m=>m.gradYear?'دفعة '+m.gradYear:'قيد الاستكمال';
+
+function list(){
+  const q=query.trim().toLowerCase();
+  return teamData.filter(m=>(filter==='all'||m.roleType===filter)&&
+    (!q||[m.name,m.title,m.gradYear,m.id,m.specialty,...m.tasks,...m.skills].join(' ').toLowerCase().includes(q)));
+}
+function card(m){
+  return `<article class="card ${m.roleType}"><div class="tilt"><div class="inner">
+  <div class="face front"><div class="meta"><span>${m.id}</span><span>${grad(m)}</span></div>
+    ${avatar(m)}<h4>${m.name}</h4><div class="role">${m.title}</div><div class="spec">${m.specialty}</div>
+    <div class="acts"><button class="btn turn">اقلب الكارت</button><button class="btn" data-open="${m.id}">الملف الكامل</button></div></div>
+  <div class="face back" inert><strong>مهام ${m.name}</strong><ol>${m.tasks.map(t=>`<li>${t}</li>`).join('')}</ol>
+    <div class="acts"><button class="btn turn">ارجع للوش</button><button class="btn" data-open="${m.id}">الملف الكامل</button></div></div>
+  </div></div></article>`;
+}
+function node(m,style=''){
+  return `<div class="node" style="${style}" data-open="${m.id}" tabindex="0" role="button">${avatar(m).replace('class="av"','')}<b>${m.name}</b><small>${m.title}</small></div>`;
+}
+
+function render(){
+  stopRing();
+  const data=list(), L=data.filter(m=>m.roleType==='leader'), S=data.filter(m=>m.roleType==='specialist'), box=$('#team');
+  if(!data.length){box.innerHTML='<div class="empty">لا توجد نتائج. جرّب اسمًا آخر أو سنة تخرج مختلفة.</div>';return}
+  if(!org){
+    box.innerHTML=[[L,'قيادة الفريق — تيم ليدر QC'],[S,'اخصائين ضبط الجوده']].filter(g=>g[0].length)
+      .map(g=>`<div class="group"><h3>${g[1]}</h3><div class="cards">${g[0].map(card).join('')}</div></div>`).join('');
+    return;
+  }
+  const n=S.length, step=360/Math.max(n,1), R=n>1?Math.max(230,Math.round(105/Math.tan(Math.PI/Math.max(n,3)))+40):0;
+  box.innerHTML=`<div class="heads">${L.map(m=>node(m)).join('')}</div>${L.length&&n?'<div class="trunk"></div>':''}
+   ${n?`<div class="stage" style="height:${innerWidth<600?330:400}px"><div class="ring">${S.map((m,i)=>node(m,`transform:rotateY(${i*step}deg) translateZ(${R}px)`)).join('')}</div></div>
+   <p class="hint">اسحب لتدوير الحلقة، واضغط على أي عضو لفتح ملفه.</p>`:''}`;
+  if(n) spin(R);
+}
+
+function spin(R){
+  const stage=$('.stage'), ring=$('.ring'), nodes=[...ring.children], step=360/nodes.length;
+  let angle=0, down=null, moved=0, hover=false, raf;
+  const move=e=>{if(down===null)return;const d=e.clientX-down;down=e.clientX;angle+=d*.3;moved+=Math.abs(d)};
+  const up=()=>down=null;
+  stage.onpointerdown=e=>{down=e.clientX;moved=0};
+  stage.onpointerenter=()=>hover=true; stage.onpointerleave=()=>hover=false;
+  stage.addEventListener('click',e=>{if(moved>6)e.stopPropagation()},true);
+  stage.addEventListener('focusin',e=>{const i=nodes.indexOf(e.target);if(i>=0){angle=-i*step;hover=true}stage.scrollLeft=0});
+  addEventListener('pointermove',move); addEventListener('pointerup',up); addEventListener('pointercancel',up);
+  (function loop(){
+    if(!still&&!hover&&down===null&&!$('#dlg').open) angle+=.12;
+    const s=Math.min(1,stage.clientWidth/720+.25);
+    ring.style.transform=`scale(${s}) translateZ(${-R}px) rotateX(-4deg) rotateY(${angle}deg)`;
+    raf=requestAnimationFrame(loop);
+  })();
+  stopRing=()=>{cancelAnimationFrame(raf);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);stopRing=()=>{}};
+}
+
+function openFile(id){
+  const m=teamData.find(x=>x.id===id), d=$('#dlg');
+  d.innerHTML=`<header>${avatar(m).replace('class="av"','')}<div><h3>${m.name}</h3><div class="role">${m.title} · ${m.id}</div><div class="spec">${m.specialty} — ${grad(m)}</div></div></header>
+  <ol>${m.tasks.map(t=>`<li>${t}</li>`).join('')}</ol><div class="tags">${m.skills.map(s=>`<span>${s}</span>`).join('')}</div>
+  <form method="dialog"><button class="btn">إغلاق الملف</button></form>`;
+  d.showModal();
+}
+
+function setFlip(c,on){
+  c.classList.toggle('flip',on);
+  c.querySelector('.front').inert=on; c.querySelector('.back').inert=!on;
+}
+document.addEventListener('click',e=>{
+  if(e.target===$('#dlg'))return $('#dlg').close();
+  const o=e.target.closest('[data-open]'); if(o)return openFile(o.dataset.open);
+  const c=e.target.closest('.card'); if(!c)return;
+  const btn=e.target.closest('.turn');
+  if(btn||!e.target.closest('ol')){
+    setFlip(c,!c.classList.contains('flip'));
+    if(btn)c.querySelector((c.classList.contains('flip')?'.back':'.front')+' .turn').focus({preventScroll:true});
+  }
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.node')){e.preventDefault();openFile(e.target.dataset.open)}});
+
+/* 3D tilt */
+document.addEventListener('pointermove',e=>{
+  if(still||e.pointerType!=='mouse')return;
+  const t=$('#title');
+  t.style.setProperty('--ry',(e.clientX/innerWidth-.5)*14+'deg');
+  t.style.setProperty('--rx',(.5-e.clientY/innerHeight)*10+'deg');
+  const c=e.target.closest('.card');
+  $$('.card .tilt').forEach(x=>{if(!c||!c.contains(x)){x.style.removeProperty('--rx');x.style.removeProperty('--ry')}});
+  if(c){const r=c.getBoundingClientRect(),x=c.firstElementChild;
+    x.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*16+'deg');
+    x.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*12+'deg');}
+});
+
+$$('.f').forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$('.f').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('#q').oninput=e=>{query=e.target.value;render()};
+$('#view').onclick=()=>{org=!org;$('#view').textContent=org?'عرض الكروت':'عرض الهيكل التنظيمي';render()};
+$$('[data-n]').forEach(b=>b.textContent=b.dataset.n==='total'?teamData.length:teamData.filter(m=>m.roleType===b.dataset.n).length);
+
+/* workflow */
+const names=['فتح الطلب','تحميل المرفقات','البيانات الوصفية','الأبعاد والمساحات','فحص QGIS','خرائط الأساس','القرار'];
+let at=0, auto;
+$('#route').innerHTML=names.map((n,i)=>`<button class="st"><i><span>${i+1}</span></i>${n}</button>`).join('');
+function station(i){
+  at=i;
+  $('#route').style.setProperty('--p',i/(names.length-1));
+  $$('.st').forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('done',k<i);s.setAttribute('aria-pressed',k===i)});
+  $('#detail').textContent=SPECIALIST_TASKS[i];
+}
+$$('.st').forEach((s,i)=>s.onclick=()=>{clearInterval(auto);station(i)});
+station(0);
+if(!still) auto=setInterval(()=>station((at+1)%names.length),4500);
+
+function clock(){
+  const d=new Date(), tz={timeZone:'Africa/Cairo'};
+  $('#time').textContent=d.toLocaleTimeString('en-GB',tz);
+  $('#date').textContent=d.toLocaleDateString('ar-EG',{...tz,weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+clock(); setInterval(clock,1000);
+render();
+
+/* ===== 3D terrain: flying survey over parcels ===== */
+const cv=$('#terrain'), g=cv.getContext('2d');
+let W,H,mx=0;
+function size(){const r=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0)}
+addEventListener('resize',()=>{size();if(still)draw(0)}); size();
+addEventListener('pointermove',e=>mx=e.clientX/W-.5);
+const COLS=56, ROWS=34, DX=.42, DZ=.5;
+const height=(x,z)=>{
+  const valley=Math.min(1,.15+Math.abs(x)/6);
+  return Math.max(0,Math.sin(x*.55+z*.21)+Math.sin(z*.47-x*.23)*.8+Math.sin((x+z)*1.1)*.3+.5)*valley*1.25;
+};
+let camX=0;
+function draw(ms){
+  const travel=ms*.0007, first=Math.floor(travel/DZ), f=Math.max(W*.7,460), horizon=H*.36;
+  camX+=(mx*2.4-camX)*.04;
+  const sky=g.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#06131a');sky.addColorStop(.36,'#1b4a52');sky.addColorStop(.37,'#0a1d24');sky.addColorStop(1,'#06131a');
+  g.fillStyle=sky;g.fillRect(0,0,W,H);
+  const scan=ROWS-((ms*.006)%ROWS);
+  for(let r=ROWS;r>0;r--){
+    const row=first+r, z=row*DZ-travel+1.2, wz=row*DZ, pts=[];
+    for(let c=0;c<=COLS;c++){
+      const x=(c-COLS/2)*DX, h=height(x,wz);
+      pts.push([W/2+(x-camX)*f/z, horizon+(2.7-h)*f*.62/z, h]);
+    }
+    const fade=Math.max(0,1-r/ROWS);
+    g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
+    g.lineTo(pts[COLS][0],H+50);g.lineTo(pts[0][0],H+50);g.closePath();
+    g.fillStyle=`rgba(7,23,30,${.55+fade*.3})`;g.fill();
+    const hot=Math.abs(r-scan)<1;
+    g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
+    g.strokeStyle=hot?`rgba(255,113,71,${.35+fade*.65})`:`rgba(220,185,119,${fade*.55})`;
+    g.lineWidth=hot?2:1;g.stroke();
+    /* survey points on peaks */
+    for(let c=3;c<COLS;c+=7){
+      if((row*7+c)%11)continue;
+      const [px,py]=pts[c], s=Math.min(46,f*.22/z);
+      g.strokeStyle=`rgba(110,231,176,${fade})`;g.fillStyle=g.strokeStyle;
+      g.beginPath();g.moveTo(px,py);g.lineTo(px,py-s);g.stroke();
+      g.beginPath();g.moveTo(px,py-s-4);g.lineTo(px+4,py-s);g.lineTo(px,py-s+4);g.lineTo(px-4,py-s);g.fill();
+    }
+  }
+}
+if(still) draw(0); else (function loop(t){draw(t||0);requestAnimationFrame(loop)})();
+</script>
+</body>
+</html>
